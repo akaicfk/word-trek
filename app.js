@@ -34,7 +34,7 @@ function home(){
  render(`<header>${logo}<div class="flex">${btn('go(3)',ic('fire')+streak()+' 天','flame flex')}<button aria-label="我的" class="avatar" onclick="go(3)"></button></div></header>
  <div class="hero"><section><div class="tag">今日目标 · 15 分钟</div><h1>${a==12?'今日达标！':'每天进步一点'}</h1><small>已学习 <b>${a} / 12</b> 项</small>${bar(a,12)}${btn('daily()', (a==12?'加练一组':a?'继续学习':'开始学习')+ic('next'),'primary')}</section></div>
  ${title('今日任务',btn('go(1)','全部课程 '+ic('next'),'link'))}<div class="grid">${['单词学习','句式练习'].map((v,i)=>{let b=i?3:9,n=Math.min(b,count(i));return btn('daily('+i+')',art(i)+ic('next','go')+'<h3>'+v+'</h3><small>'+n+' / '+b+(i?' 句':' 词')+'</small>'+bar(n,b),'tile card')}).join('')}</div>
- ${rdFeature()}
+ <section id="rdHome">${rdFeature()}</section>
  ${title('今日推荐',btn('browse(-1)','查词 '+ic('next'),'link'))}<div class="card"><div class="row"><div><span class="pill">${label(x)}</span><div class="word" style="margin:12px 0 4px">${x.e}</div>${x.z}</div>${star(x.id)}</div><div class="space">${dual(x.id)}</div>${example(x)}<div class="space">${dual(x.id,true)}</div></div>${shortcuts()}${title('专项挑战')}${btn('go(2)',ic('cup')+'  5 题快测 '+ic('next'),'row card')}</div>`)
 }
 function course(){render(`<h1>课程</h1><p class="muted">10 个主题 · 300 个词汇与短语 · 100 个句式</p>${title('工作与生活',btn('browse(-1)','搜索全部 '+ic('next'),'link'))}<div class="stack">${groups.map(([name,en],g)=>{let n=db.filter(x=>x.g==g&&done(x)).length;return btn('browse('+g+')',`<div class="number">${String(g+1).padStart(2,'0')}</div><div class="grow">${name} <small>${en}</small>${bar(n,40)}</div><small>${n}/40</small>${ic('next')}`,'card flex')}).join('')}</div>`)}
@@ -239,7 +239,7 @@ function validate(r){
 async function restoreFile(f){pending=null;$('#restore').innerHTML='';if(!f)return;try{if(f.size>5000000)throw Error();pending=validate(JSON.parse(await f.text()));$('#restore').innerHTML='已学 '+pending.done.length+' 项 · 自建 '+pending.custom.length+' 项。恢复将替换此设备的进度，请先导出备份。'+btn('restoreConfirm()','确认替换本机进度','soft wide space')}catch{msg('文件无效或大于 5 MB，原进度未改动')}}
 function restoreConfirm(){if(!pending)return;try{localStorage.setItem(key,JSON.stringify(pending))}catch{return msg('本机存储空间不足')}s=pending;pending=null;hydrate();go(3);msg('恢复完成')}
 function profile(){let a=Array.from({length:7},(_,i)=>day(6-i)),max=Math.max(1,...a.map(k=>s.days[k]?.length||0)),weak=groups.map(([n],g)=>[n,db.filter(x=>x.g===g&&s.wrong.includes(x.id)).length]).sort((a,b)=>b[1]-a[1])[0]
- render('<h1>我的</h1><div class="bento space"><div class="flex"><span class="avatar"></span><div class="grow"><h3>Lv. '+level()+' · 创意学习者</h3><small>连续 '+streak()+' 天 · '+s.coins+' 金币</small></div>'+btn('studio()','工作室 ›','pill')+'</div>'+bar(s.xp%40,40)+'</div>'+title('近七天学习量','<small>正确率 '+(s.total?Math.round(s.hits*100/s.total)+'%':'—')+'</small>')+'<div class="card"><div class="chart">'+a.map(k=>{let n=s.days[k]?.length||0;return '<div>'+n+'<i style="height:'+(4+80*n/max)+'px"></i>'+k.slice(5).replace('-','/')+'</div>'}).join('')+'</div><p class="advice">已学 '+s.done.length+' 项 · 累计答对 '+s.hits+' / '+s.total+' 题</p>'+btn(weak[1]?'reviewPage()':'daily()',weak[1]?'建议复习「'+weak[0]+'」 · '+weak[1]+' 个错题':'继续今天的学习','soft wide')+'</div><div class="actions">'+tile('settings()','发音设置','英音 · 美音 · 语速')+tile('custom()','自建词库',s.custom.length+' 项')+tile('browse(-2)','收藏夹',s.stars.length+' 项')+tile('browse(-3)','错题本',s.wrong.length+' 项')+tile('backup()','跨设备迁移','导出与恢复')+tile('studio()','成就与装饰','企鹅工作室')+'</div><p class="muted center">WORD TREK V2.4 · 进度保存在本机</p>')}
+ render('<h1>我的</h1><div class="bento space"><div class="flex"><span class="avatar"></span><div class="grow"><h3>Lv. '+level()+' · 创意学习者</h3><small>连续 '+streak()+' 天 · '+s.coins+' 金币</small></div>'+btn('studio()','工作室 ›','pill')+'</div>'+bar(s.xp%40,40)+'</div>'+title('近七天学习量','<small>正确率 '+(s.total?Math.round(s.hits*100/s.total)+'%':'—')+'</small>')+'<div class="card"><div class="chart">'+a.map(k=>{let n=s.days[k]?.length||0;return '<div>'+n+'<i style="height:'+(4+80*n/max)+'px"></i>'+k.slice(5).replace('-','/')+'</div>'}).join('')+'</div><p class="advice">已学 '+s.done.length+' 项 · 累计答对 '+s.hits+' / '+s.total+' 题</p>'+btn(weak[1]?'reviewPage()':'daily()',weak[1]?'建议复习「'+weak[0]+'」 · '+weak[1]+' 个错题':'继续今天的学习','soft wide')+'</div><div class="actions">'+tile('settings()','发音设置','英音 · 美音 · 语速')+tile('custom()','自建词库',s.custom.length+' 项')+tile('browse(-2)','收藏夹',s.stars.length+' 项')+tile('browse(-3)','错题本',s.wrong.length+' 项')+tile('backup()','跨设备迁移','导出与恢复')+tile('studio()','成就与装饰','企鹅工作室')+'</div><p class="muted center">WORD TREK V2.5 · 进度保存在本机</p>')}
 const shelf=[{"cat":"经典","name":"The Last Leaf","note":"O. Henry ·《最后一片叶子》改写","lines":[["In a small room above a quiet street in New York, two young artists shared a table, a stove, and a dream.","纽约一条安静街道旁的楼上小屋里，两位年轻画家共用一张桌子、一个炉子，也怀着同一个梦想。","两位画家在纽约街头各自摆了一张画桌。"],["Sue wanted to sell enough pictures to pay the rent, and Johnsy wanted to paint the sea in Italy.","苏想靠卖画付清房租，琼西则想去意大利画大海。"],["Then winter came, and Johnsy fell so ill that she could hardly lift her head from the pillow.","冬天到了，琼西病得几乎连头都抬不起来。"],["One afternoon, Sue heard her friend counting backward in a voice as soft as the sound of falling snow.","一天下午，苏听见朋友在倒数，声音轻得像雪落下来一样。","一天下午，苏听见朋友大声地从一数到一百。"],["Outside the window, an old vine climbed the brick wall of the house across the yard.","窗外，一株老藤爬上了院子对面那栋房子的砖墙。"],["Every time the wind shook a leaf loose, Johnsy whispered a smaller number.","风每吹落一片叶子，琼西就低声报出一个更小的数字。"],["She had decided that her life would end when the last leaf fell.","她认定，最后一片叶子落下时，自己的生命也将结束。"],["Downstairs lived an old painter who had spent forty years talking about the great picture he would paint one day.","楼下住着一位老画家，四十年来他总说自己终有一天会画出一幅杰作。","楼下的画家花了四十年才卖掉自己的第一幅画。"],["That night, rain beat against the glass, and Sue was afraid to open the curtains in the morning.","那晚雨水敲打着玻璃，第二天早上苏都不敢拉开窗帘。"],["But there, just above the ground, a single green leaf with yellow edges held on.","可就在离地不高的地方，一片边缘泛黄的绿叶依然牢牢挂着。"],["Johnsy watched it all day and finally asked for a bowl of soup and a mirror.","琼西盯着它看了一整天，终于开口要了一碗汤和一面镜子。"],["Days later, Sue told her why the leaf had never moved in the wind.","几天后，苏告诉她为什么那片叶子在风中纹丝不动。","几天前，琼西告诉苏叶子为何一直在摇动。"],["The old man had carried a ladder out into the storm and painted his masterpiece on the wall.","老人曾扛着梯子走进暴风雨，在墙上画下了他的杰作。"],["He died of pneumonia, but the girl upstairs was making plans to see the sea again.","老人死于肺炎，而楼上的姑娘又开始计划去看海了。"]]}],readKey='trekDaily22',rdDay=()=>new Date(Date.now()+28800000).toISOString().slice(0,10)
 let rdStore={inbox:{},scores:{}},rd,rdQuiz,rdDate
 try{let v=JSON.parse(localStorage.getItem(readKey));if(v?.inbox&&v?.scores)rdStore=v}catch{}
@@ -250,13 +250,80 @@ function parseRead(str){if(str.startsWith('['))return parseLong(str);
  if(!/^\d{4}-\d\d-\d\d$/.test(date)||!['经典','科普','AI'].includes(cat)||!name||!note||body.length!==12||body.some(x=>!x||x.length>320)||name.length>85||note.length>120)throw Error()
  return {date,cat,name,note,lines:Array.from({length:4},(_,i)=>body.slice(i*3,i*3+3))}
 }
+const rdRemote=new Map(),rdBase='https://raw.githubusercontent.com/akaicfk/word-trek/main/',rdMonths=new Set()
+let rdBusy=false,rdLast='',rdAttempt=0,rdStatus='正在同步',rdChanged=false
+function rdStamp(){
+ let el=document.getElementById('rdStamp')
+ if(el)el.textContent=rdStatus
+}
+function rdImport(month,items){
+ let valid=0
+ for(let raw of items){
+ try{
+ let x=parseLong(JSON.stringify(raw))
+ if(!rdEligible(x)||x.date.slice(0,7)!==month||rdCount(x)<200||rdCount(x)>400||!['经典','AI','科普'].includes(x.cat))continue
+ valid++
+ if(!rdRemote.has(x.date)){rdRemote.set(x.date,x);rdChanged=true}
+ }catch{}
+ }
+ return valid
+}
+async function rdSync(force=false){
+ if(rdBusy||!location.protocol.startsWith('http'))return
+ let today=rdDay()
+ if(!force&&rdLast===today&&Date.now()-rdAttempt<300000)return
+ rdBusy=true;rdLast=today;rdAttempt=Date.now();rdStatus='正在同步';rdStamp()
+ let cache=null,ok=true
+ function redraw(){
+ if(!rdChanged)return
+ rdChanged=false
+ if($('.hero')){let box=$('#rdHome');if(box)box.innerHTML=rdFeature()}
+ else if($('.rdgrid'))rdCalendar(rdPickDate)
+ }
+ try{
+ try{cache=await caches.open('trek-reading-v1')}catch{}
+ let months=[]
+ for(let d=new Date('2026-12-01T00:00:00Z');d.toISOString().slice(0,7)<=today.slice(0,7);d.setUTCMonth(d.getUTCMonth()+1))months.unshift(d.toISOString().slice(0,7))
+ for(let m of months){
+ let url=rdBase+'daily/'+m+'.json'
+ if(!rdMonths.has(m)){
+ try{let hit=await cache?.match(url);if(hit)rdImport(m,await hit.json())}catch{}
+ rdMonths.add(m)
+ }
+ }
+ redraw()
+ for(let m of months){
+ let end=new Date(m+'-01T00:00:00Z');end.setUTCMonth(end.getUTCMonth()+1);end.setUTCDate(0)
+ let count=end.getUTCDate()-(m==='2026-12'?28:0)
+ if(m!==months[0]&&[...rdRemote.keys()].filter(k=>k.startsWith(m)).length===count)continue
+ try{
+ let r=await fetch(rdBase+'daily/'+m+'.json',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(14000)})
+ if(!r.ok)throw Error()
+ let rows=await r.json()
+ if(!Array.isArray(rows)||!rdImport(m,rows))throw Error()
+ try{await cache?.put(rdBase+'daily/'+m+'.json',new Response(JSON.stringify(rows)))}catch{}
+ redraw()
+ }catch{ok=false}
+ }
+ }finally{
+ rdBusy=false
+ rdStatus=ok?(rdRemote.has(today)?'已同步 · '+today:'等待今日发布'):'同步暂未完成 · 显示已保存内容'
+ rdStamp()
+ }
+}
+function rdWake(){if(!document.hidden)rdSync()}
+window.addEventListener('online',()=>rdSync(true))
+window.addEventListener('pageshow',rdWake)
+document.addEventListener?.('visibilitychange',rdWake)
+if(location.protocol.startsWith('http'))setInterval(rdWake,60000)
+
 const rdFirst={...shelf[0],date:'2026-12-29'}
 function rdEligible(x){
  return x.lines.length>4&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&Number.isFinite(Date.parse(x.date))&&new Date(x.date).toISOString().slice(0,10)===x.date
 }
 function rdFind(date){
  if(!date||date>rdDay())return null
- try{let x=parseRead(rdStore.inbox[date]);if(x.date===date&&rdEligible(x))return x}catch{}
+ if(rdRemote.has(date))return rdRemote.get(date);try{let x=parseRead(rdStore.inbox[date]);if(x.date===date&&rdEligible(x))return x}catch{}
  return date===rdFirst.date?rdFirst:null
 }
 function rdToday(){rdDate=rdDay();return rdFind(rdDate)}
@@ -271,9 +338,10 @@ function rdCard(x,from=false){
  let result=rdScore(x)
  return btn("rdGo('"+x.date+"',"+from+")",'<span class="rdtag">'+safeRead(x.cat)+' · '+x.date+'　'+rdCount(x)+' 词</span><strong>'+safeRead(x.name)+'</strong><span>'+safeRead(x.note)+(result?' · 已练习 '+safeRead(result):'')+'</span>'+ic('next'),'rdcard')
 }
+function rdInfo(){return `<div class="row" style="margin:7px 3px"><small id="rdStamp">${rdStatus}</small><button class="link" style="font-size:13px" onclick="rdSync(true)">同步文章</button></div>`}
 function rdFeature(){
  let x=rdToday()
- return title('每日英文短篇',btn('rdCalendar()','阅读日历 '+ic('next'),'link'))+(x?rdCard(x):'<div class="card rdempty"><b>'+rdDate+' · 今日短篇待接收</b><p>点开今天的 ChatGPT 推送链接，文章就会显示在这里。</p></div>')
+ return title('每日英文短篇',btn('rdCalendar()','阅读日历 '+ic('next'),'link'))+(x?rdCard(x):'<div class="card rdempty"><b>'+rdDate+' · 今日短篇待发布</b><p>联网后自动获取今日文章，往期内容可在阅读日历查看。</p></div>')+rdInfo()
 }
 function rdCalendar(date=rdDay()){
  let today=rdDay()
@@ -286,14 +354,14 @@ function rdCalendar(date=rdDay()){
  let d=rdMonth+'-'+String(n).padStart(2,'0'),x=rdFind(d)
  html+='<button class="'+(x?'has ':'')+(today===d?'now ':'')+(date===d?'picked':'')+'" aria-label="'+d+(x?' 有文章':'')+'" aria-pressed="'+(date===d)+'" '+(d>today?'disabled':'onclick="rdCalendar(\''+d+'\')"')+'>'+n+'</button>'
  }
- let x=rdFind(date),dates=[...new Set([rdFirst.date,...Object.keys(rdStore.inbox)])].filter(d=>rdFind(d)).sort()
+ let x=rdFind(date),dates=[...new Set([rdFirst.date,...rdRemote.keys(),...Object.keys(rdStore.inbox)])].filter(d=>rdFind(d)).sort()
  let min=dates[0]?.slice(0,7)||today.slice(0,7)
- render(head('阅读日历','go(0)')+'<div class="card"><div class="row rdmonth"><button aria-label="上个月" onclick="rdShift(-1)" '+(rdMonth<=min?'disabled':'')+'>'+ic('back')+'</button><strong>'+y+' 年 '+(m+1)+' 月</strong><button aria-label="下个月" onclick="rdShift(1)" '+(rdMonth>=today.slice(0,7)?'disabled':'')+'>'+ic('next')+'</button></div><div class="rdgrid">'+Array.from('一二三四五六日',t=>'<small>'+t+'</small>').join('')+html+'</div><div class="row rdlegend"><small>● 有文章　·　北京时间</small>'+btn('rdCalendar()','回到今天','link')+'</div></div>'+title(date===today?'今天':date,btn("rdCalendar('"+(dates.at(-1)||today)+"')",'最近一期','link'))+(x?rdCard(x,true):'<div class="card rdempty"><b>这一天暂无文章</b><p>在当前浏览器打开对应日期的推送链接后，文章会自动存入日历。</p></div>'))
+ render(head('阅读日历','go(0)')+'<div class="card"><div class="row rdmonth"><button aria-label="上个月" onclick="rdShift(-1)" '+(rdMonth<=min?'disabled':'')+'>'+ic('back')+'</button><strong>'+y+' 年 '+(m+1)+' 月</strong><button aria-label="下个月" onclick="rdShift(1)" '+(rdMonth>=today.slice(0,7)?'disabled':'')+'>'+ic('next')+'</button></div><div class="rdgrid">'+Array.from('一二三四五六日',t=>'<small>'+t+'</small>').join('')+html+'</div><div class="row rdlegend"><small>● 有文章　·　北京时间</small>'+btn('rdCalendar()','回到今天','link')+'</div></div>'+title(date===today?'今天':date,btn("rdCalendar('"+(dates.at(-1)||today)+"')",'最近一期','link'))+(x?rdCard(x,true):'<div class="card rdempty"><b>这一天暂无文章</b><p>已发布的往期文章会自动同步，未发布的日期留空。</p></div>')+rdInfo())
 }
 function rdShift(step){
  let d=new Date(rdMonth+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+step)
  let m=d.toISOString().slice(0,7)
- let last=[rdFirst.date,...Object.keys(rdStore.inbox)].filter(k=>k.startsWith(m+'-')&&rdFind(k)).sort().pop()
+ let last=[rdFirst.date,...rdRemote.keys(),...Object.keys(rdStore.inbox)].filter(k=>k.startsWith(m+'-')&&rdFind(k)).sort().pop()
  rdCalendar(last||m+'-01')
 }
 function rdRefresh(){
@@ -410,6 +478,6 @@ rdStyle.textContent=`.rdgrid{display:grid;grid-template-columns:repeat(7,minmax(
 `
 document.head.append(rdStyle)
 
-go(0);readLink()
+go(0);readLink();rdSync()
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{})
 

@@ -1,4 +1,4 @@
-const key='wordtrek-2.4.0',files=['./','./index.html','./app.js','./lessons.js','./hero.png','./icon.png','./icon180.png','./icon192.png','./app.webmanifest','./pronunciation-v21.bin']
+const key='wordtrek-2.5.0',files=['./','./index.html','./app.js','./lessons.js','./hero.png','./icon.png','./icon180.png','./icon192.png','./app.webmanifest','./pronunciation-v21.bin']
 self.addEventListener('install',e=>e.waitUntil((async()=>{let cache=await caches.open(key);await cache.addAll(files.map(x=>new Request(new URL(x,self.registration.scope),{cache:'reload'})));await self.skipWaiting()})()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(let k of await caches.keys())if(/^wordtrek-[0-9.]+$/.test(k)&&k!==key)await caches.delete(k);await self.clients.claim()})()))
 self.addEventListener('fetch',e=>{
