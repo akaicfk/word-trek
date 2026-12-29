@@ -1,0 +1,38 @@
+name: Daily reading
+on:
+  schedule:
+    - cron: '13 22,23,1,5 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/daily.yml'
+      - 'publish.py'
+      - 'seed.json'
+permissions:
+  contents: write
+concurrency:
+  group: reading-publisher
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 publish.py
+      - name: Archive daily articles
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          test -f daily/index.json || exit 1
+          git add -- daily/*.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update daily reading archive'
+          gh auth setup-git
+          git push origin HEAD:main
