@@ -34,6 +34,7 @@ function home(){
  render(`<header>${logo}<div class="flex">${btn('go(3)',ic('fire')+streak()+' 天','flame flex')}<button aria-label="我的" class="avatar" onclick="go(3)"></button></div></header>
  <div class="hero"><section><div class="tag">今日目标 · 15 分钟</div><h1>${a==12?'今日达标！':'每天进步一点'}</h1><small>已学习 <b>${a} / 12</b> 项</small>${bar(a,12)}${btn('daily()', (a==12?'加练一组':a?'继续学习':'开始学习')+ic('next'),'primary')}</section></div>
  ${title('今日任务',btn('go(1)','全部课程 '+ic('next'),'link'))}<div class="grid">${['单词学习','句式练习'].map((v,i)=>{let b=i?3:9,n=Math.min(b,count(i));return btn('daily('+i+')',art(i)+ic('next','go')+'<h3>'+v+'</h3><small>'+n+' / '+b+(i?' 句':' 词')+'</small>'+bar(n,b),'tile card')}).join('')}</div>
+ ${rdFeature()}
  ${title('今日推荐',btn('browse(-1)','查词 '+ic('next'),'link'))}<div class="card"><div class="row"><div><span class="pill">${label(x)}</span><div class="word" style="margin:12px 0 4px">${x.e}</div>${x.z}</div>${star(x.id)}</div><div class="space">${dual(x.id)}</div>${example(x)}<div class="space">${dual(x.id,true)}</div></div>${shortcuts()}${title('专项挑战')}${btn('go(2)',ic('cup')+'  5 题快测 '+ic('next'),'row card')}</div>`)
 }
 function course(){render(`<h1>课程</h1><p class="muted">10 个主题 · 300 个词汇与短语 · 100 个句式</p>${title('工作与生活',btn('browse(-1)','搜索全部 '+ic('next'),'link'))}<div class="stack">${groups.map(([name,en],g)=>{let n=db.filter(x=>x.g==g&&done(x)).length;return btn('browse('+g+')',`<div class="number">${String(g+1).padStart(2,'0')}</div><div class="grow">${name} <small>${en}</small>${bar(n,40)}</div><small>${n}/40</small>${ic('next')}`,'card flex')}).join('')}</div>`)}
@@ -238,7 +239,88 @@ function validate(r){
 async function restoreFile(f){pending=null;$('#restore').innerHTML='';if(!f)return;try{if(f.size>5000000)throw Error();pending=validate(JSON.parse(await f.text()));$('#restore').innerHTML='已学 '+pending.done.length+' 项 · 自建 '+pending.custom.length+' 项。恢复将替换此设备的进度，请先导出备份。'+btn('restoreConfirm()','确认替换本机进度','soft wide space')}catch{msg('文件无效或大于 5 MB，原进度未改动')}}
 function restoreConfirm(){if(!pending)return;try{localStorage.setItem(key,JSON.stringify(pending))}catch{return msg('本机存储空间不足')}s=pending;pending=null;hydrate();go(3);msg('恢复完成')}
 function profile(){let a=Array.from({length:7},(_,i)=>day(6-i)),max=Math.max(1,...a.map(k=>s.days[k]?.length||0)),weak=groups.map(([n],g)=>[n,db.filter(x=>x.g===g&&s.wrong.includes(x.id)).length]).sort((a,b)=>b[1]-a[1])[0]
- render('<h1>我的</h1><div class="bento space"><div class="flex"><span class="avatar"></span><div class="grow"><h3>Lv. '+level()+' · 创意学习者</h3><small>连续 '+streak()+' 天 · '+s.coins+' 金币</small></div>'+btn('studio()','工作室 ›','pill')+'</div>'+bar(s.xp%40,40)+'</div>'+title('近七天学习量','<small>正确率 '+(s.total?Math.round(s.hits*100/s.total)+'%':'—')+'</small>')+'<div class="card"><div class="chart">'+a.map(k=>{let n=s.days[k]?.length||0;return '<div>'+n+'<i style="height:'+(4+80*n/max)+'px"></i>'+k.slice(5).replace('-','/')+'</div>'}).join('')+'</div><p class="advice">已学 '+s.done.length+' 项 · 累计答对 '+s.hits+' / '+s.total+' 题</p>'+btn(weak[1]?'reviewPage()':'daily()',weak[1]?'建议复习「'+weak[0]+'」 · '+weak[1]+' 个错题':'继续今天的学习','soft wide')+'</div><div class="actions">'+tile('settings()','发音设置','英音 · 美音 · 语速')+tile('custom()','自建词库',s.custom.length+' 项')+tile('browse(-2)','收藏夹',s.stars.length+' 项')+tile('browse(-3)','错题本',s.wrong.length+' 项')+tile('backup()','跨设备迁移','导出与恢复')+tile('studio()','成就与装饰','企鹅工作室')+'</div><p class="muted center">WORD TREK V2.1 · 进度保存在本机</p>')}
-go(0)
+ render('<h1>我的</h1><div class="bento space"><div class="flex"><span class="avatar"></span><div class="grow"><h3>Lv. '+level()+' · 创意学习者</h3><small>连续 '+streak()+' 天 · '+s.coins+' 金币</small></div>'+btn('studio()','工作室 ›','pill')+'</div>'+bar(s.xp%40,40)+'</div>'+title('近七天学习量','<small>正确率 '+(s.total?Math.round(s.hits*100/s.total)+'%':'—')+'</small>')+'<div class="card"><div class="chart">'+a.map(k=>{let n=s.days[k]?.length||0;return '<div>'+n+'<i style="height:'+(4+80*n/max)+'px"></i>'+k.slice(5).replace('-','/')+'</div>'}).join('')+'</div><p class="advice">已学 '+s.done.length+' 项 · 累计答对 '+s.hits+' / '+s.total+' 题</p>'+btn(weak[1]?'reviewPage()':'daily()',weak[1]?'建议复习「'+weak[0]+'」 · '+weak[1]+' 个错题':'继续今天的学习','soft wide')+'</div><div class="actions">'+tile('settings()','发音设置','英音 · 美音 · 语速')+tile('custom()','自建词库',s.custom.length+' 项')+tile('browse(-2)','收藏夹',s.stars.length+' 项')+tile('browse(-3)','错题本',s.wrong.length+' 项')+tile('backup()','跨设备迁移','导出与恢复')+tile('studio()','成就与装饰','企鹅工作室')+'</div><p class="muted center">WORD TREK V2.2 · 进度保存在本机</p>')}
+const shelf=[{"cat":"经典","name":"The Last Leaf","note":"O. Henry ·《最后一片叶子》改写","lines":[["Johnsy lay by the window, counting the leaves on an old vine.","琼西躺在窗边，数着老藤上的叶子。","琼西站在院子里，数着窗户。"],["She believed that when the last leaf fell, she would die too.","她相信，最后一片叶子落下时，自己也会死去。","她相信，自己康复时，最后一片叶子才会落下。"],["Yet after a night of wind and rain, one leaf still held on.","然而一夜风雨过后，仍有一片叶子没有掉落。","一夜风雨过后，最后一片叶子也掉了。"],["It took her days to learn that an old painter had painted it on the wall.","几天后她才知道，那是位老画家画在墙上的叶子。","她花了几天，跟一位老画家学会了在墙上画叶子。"]]},{"cat":"科普","name":"The Missing Cut","note":"视觉与剪辑","lines":[["Watch a film twice, and you may notice a cut you missed the first time.","把电影看两遍，你可能会发现第一次没注意到的剪辑点。","电影看了两遍，你就一定能发现所有剪辑点。"],["Imagine a hand reaching for a cup in a wide shot.","想象一下，在远景中，一只手正伸向杯子。","想象一下，在特写里，一只手正放下杯子。"],["The next shot is closer, but the hand continues the same movement.","下一个镜头更近了，手却延续着同一个动作。","下一个镜头拉远了，手也改变了动作。"],["Because your attention follows the hand, the change in camera position can go unnoticed.","因为你的注意力跟着手走，机位的变化就可能被忽略。","因为机位没有变化，所以你才会一直盯着手。"]]},{"cat":"AI","name":"A Fair Test for Video AI","note":"AI 实践 · 对照实验","lines":[["Two video models turn the same sketch into very different scenes.","两个视频模型把同一张草图变成了截然不同的场景。","同一个视频模型把两张草图变成了相同的场景。"],["One clip looks better at first glance, but a button disappears halfway through.","一段视频乍看更漂亮，但中途有个按钮消失了。","一段视频开头少了一个按钮，后来又出现了。"],["Before you pick a winner, check every frame where the finger touches the screen.","在决定谁胜出之前，检查手指接触屏幕的每一帧。","选好赢家后，只检查手指离开屏幕的那一帧。"],["For a game ad, a tap that makes sense may matter more than perfect lighting.","对游戏广告来说，合理的点击动作可能比完美的光照更重要。","对游戏广告来说，完美的灯光总比合理的点击重要。"]]},{"cat":"经典","name":"The Crow and the Pitcher","note":"伊索寓言 ·《乌鸦喝水》改写","lines":[["A thirsty crow found a pitcher with a little water at the bottom.","一只口渴的乌鸦发现一个水罐，罐底还有一点水。","一只乌鸦在空水罐下面发现了水。"],["No matter how far he stretched his neck, he could not reach it.","无论脖子伸多长，他都够不着水。","只要稍微伸长脖子，他就能喝到水。"],["Instead of trying to tip the pitcher over, he dropped in small stones, one by one.","他没有试着打翻水罐，而是把小石子一颗颗投了进去。","他先打翻水罐，再把里面的石子逐个捡出来。"],["With each stone, the water rose a little higher until he could drink.","每投一颗石子，水面就升高一点，直到他喝到了水。","水面不断下降，直到他再也喝不到水。"]]},{"cat":"科普","name":"A Straw That Bends","note":"光的折射","lines":[["Put a straight straw into a glass of water and look at it from the side.","把一根直吸管放进一杯水里，从侧面观察。","把一根弯吸管放在杯旁，从上方观察。"],["The straw seems to bend exactly where it meets the water.","吸管看起来恰好在水面处弯折了。","吸管看起来只在杯底弯折了。"],["Light changes direction as it passes from water into air at an angle.","光从水里斜射入空气时会改变方向。","光从水中斜射入空气时方向保持不变。"],["Take the straw out, and the bend disappears.","把吸管拿出来，弯折就消失了。","把吸管拿出来，它会弯得更厉害。"]]},{"cat":"AI","name":"What the Prompt Leaves Out","note":"AI 实践 · 动作指令","lines":[["An artist asks a model to animate a puzzle on a phone.","一位美术师让模型为手机上的谜题制作动画。","一位美术师让模型把手机从动画中删去。"],["The rings spin beautifully, but the phone spins with them.","圆环转得很漂亮，可手机也跟着转了。","手机保持不动，只有圆环在转。"],["For the next take, she describes what should stay still as well as what should move.","下一次生成时，她既描述哪些要动，也说明哪些要静止。","下一次生成时，她只描述了需要运动的部分。"],["This gives her a clearer way to judge whether the result matches her plan.","这样她就能更明确地判断结果是否符合预期。","这样就能保证每次结果都完全符合预期。"]]},{"cat":"经典","name":"A Watch and a Comb","note":"O. Henry ·《麦琪的礼物》改写","lines":[["Della sold her long hair to buy a chain for Jim’s watch.","德拉卖掉长发，为吉姆的怀表买了一条表链。","德拉卖掉吉姆的怀表，给自己买了条项链。"],["When Jim came home, he handed her a small package.","吉姆回家后，递给她一个小包裹。","吉姆出门前，她递给他一个小包裹。"],["Inside were the combs she had admired for months.","里面是她心仪了好几个月的发梳。","里面是她几个月前卖掉的发梳。"],["Only then did she learn that he had sold his watch to buy them.","直到那时她才知道，他为了买发梳卖掉了怀表。","那时她才知道，他卖掉发梳买了怀表。"]]},{"cat":"科普","name":"Why the Moon Follows You","note":"运动视差","lines":[["Look out of a train window on a clear night.","在晴朗的夜晚，从火车车窗向外看。","在阴天的早晨，从站台向车内看。"],["Nearby fences rush past, while distant hills seem to drift along slowly.","近处的栅栏飞速掠过，远处的山丘却像在缓慢移动。","近处的栅栏缓慢移动，远处的山丘飞速掠过。"],["The farther away something is, the less its direction changes as you travel a short distance.","物体越远，你移动一小段距离时，它相对你的方向变化就越小。","物体越远，你移动时它相对你的方向变化就越大。"],["The Moon is so far away that it seems to travel right beside you.","月球离我们太远了，看起来仿佛一直在与你同行。","月球离我们太近了，所以很快就从视野中消失了。"]]},{"cat":"AI","name":"A Voice Between Takes","note":"AI 实践 · 配音","lines":[["A designer generates three readings of the same line for a short ad.","设计师为一条短广告的同一句台词生成了三种读法。","设计师为三条广告各写了一句不同的台词。"],["In the first version, the speaker sounds excited from the start.","第一版中，说话的人一开始就很兴奋。","第一版中，说话的人直到结尾才兴奋起来。"],["In the second, a brief pause comes just before the joke.","第二版在笑点出现前有一个短暂停顿。","第二版在笑点之后有一段很长的停顿。"],["She plays each version over the same footage to hear which one fits the cut.","她把每版配音配上同一段画面，听听哪一版更合剪辑节奏。","她为每版配音更换了画面，以便比较画质。"]]},{"cat":"经典","name":"The Rabbit’s Watch","note":"Lewis Carroll ·《爱丽丝梦游仙境》改写","lines":[["Alice was sitting beside her sister with very little to do.","爱丽丝坐在姐姐身旁，没什么事可做。","爱丽丝和姐姐忙得没空坐下。"],["A white rabbit ran by, worrying aloud about being late.","一只白兔跑过，嘴里念叨着怕要迟到了。","一只白兔静静坐着，庆幸自己来早了。"],["What surprised Alice was the watch it pulled out of its pocket.","让爱丽丝吃惊的是兔子从口袋里掏出的表。","爱丽丝吃惊地发现自己的表掉进了口袋。"],["She ran after it, without once wondering how she would get home.","她追了上去，压根没想过该怎么回家。","她先想好了回家的路，才追了上去。"]]},{"cat":"科普","name":"A Tiny Rainbow","note":"水滴与阳光","lines":[["To look for a rainbow after a shower, stand with the sun behind you.","阵雨过后想找彩虹，可以背对太阳站着。","阵雨过后想找彩虹，需要面朝太阳站立。"],["Sunlight enters a raindrop and bends, separating into colors.","阳光进入雨滴后发生折射，分解成多种颜色。","阳光离开云层后，所有颜色才合成一种颜色。"],["Some of the light reflects inside the drop before leaving it.","一部分光在离开雨滴前，会先在内部反射。","所有光都在离开雨滴后才发生内部反射。"],["The drops that send red light to your eyes are different from those that send violet light.","把红光送到你眼睛里的雨滴和送来紫光的雨滴并不相同。","你眼中的红光和紫光全来自同一颗雨滴。"]]},{"cat":"AI","name":"The Frame Nobody Checked","note":"AI 实践 · 画面一致性","lines":[["The first and last frames of a generated clip look almost identical.","生成视频的首尾两帧看起来几乎一样。","生成视频的首尾两帧看起来完全不同。"],["Halfway through, a hand covers the board for a moment.","视频进行到一半时，一只手短暂地遮住了棋盘。","视频快结束时，一只手一直挡着镜头。"],["When the hand moves away, a blue tile has quietly turned green.","手移开时，一块蓝色方块已悄悄变成绿色。","手移开时，绿色方块被拿走了。"],["Checking the frames on either side of that moment helps the team spot the error.","检查那一刻前后的画面，有助于团队发现错误。","只要检查视频的第一帧和最后一帧，就能找到这个错误。"]]}],readKey='trekDaily22',rdDay=()=>new Date(Date.now()+28800000).toISOString().slice(0,10)
+let rdStore={inbox:{},scores:{}},rd,rdQuiz,rdDate
+try{let v=JSON.parse(localStorage.getItem(readKey));if(v?.inbox&&v?.scores)rdStore=v}catch{}
+function rdSave(){try{localStorage.setItem(readKey,JSON.stringify(rdStore))}catch{msg('短篇进度仅本次有效')}}
+function safeRead(t){return String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
+function parseRead(str){
+ let [date,cat,name,note,...body]=str.split('|').map(x=>x.trim())
+ if(!/^\d{4}-\d\d-\d\d$/.test(date)||!['经典','科普','AI'].includes(cat)||!name||!note||body.length!==12||body.some(x=>!x||x.length>320)||name.length>85||note.length>120)throw Error()
+ return {date,cat,name,note,lines:Array.from({length:4},(_,i)=>body.slice(i*3,i*3+3))}
+}
+function rdToday(){
+ rdDate=rdDay()
+ let a=rdStore.inbox[rdDate]
+ return a?parseRead(a):shelf[((Date.parse(rdDate)-Date.UTC(2026,11,29))/86400000%shelf.length+shelf.length)%shelf.length]
+}
+function rdScore(x){return rdStore.scores[x.name+'|'+x.lines[0][0]]}
+function rdCard(x,i){
+ let result=rdScore(x)
+ return btn(i===undefined?'readOpen(rdToday())':'readOpen(rdList['+i+'])','<span class="rdtag">'+safeRead(x.cat)+' · '+(x.date?safeRead(x.date):'精选')+'　'+(result?'已练习 '+result:'约 2 分钟')+'</span><strong>'+safeRead(x.name)+'</strong><span>'+safeRead(x.note)+'</span>'+ic('next'),'rdcard')
+}
+function rdFeature(){return title('每日英文短篇',btn('readLibrary()','短篇书架 '+ic('next'),'link'))+rdCard(rdToday())}
+let rdList=[]
+function readLibrary(){
+ rdList=[...Object.values(rdStore.inbox).map(parseRead).sort((a,b)=>b.date.localeCompare(a.date)),...shelf]
+ render(head('短篇书架','go(0)')+'<p class="muted">点开每日推送链接，文章会自动保存在本机。离线精选按日轮换。</p><div class="stack">'+rdList.map((x,i)=>rdCard(x,i)).join('')+'</div>')
+}
+function readOpen(x=rd){
+ rd=x
+ render(head('每日英文短篇','go(0)')+'<article class="card rdpage"><span class="rdtag">'+safeRead(x.cat)+'　/　'+(x.date?safeRead(x.date):'DAILY READ')+'</span><h1>'+safeRead(x.name)+'</h1><small>'+safeRead(x.note)+'</small><div class="row space"><small>轻点英文查看中文</small>'+btn('rdAll(this)','全部翻译','link')+'</div>'+x.lines.map(([en,cn],i)=>'<div class="rdline"><button aria-expanded="false" onclick="rdToggle(this)">'+safeRead(en)+'<span hidden>'+safeRead(cn)+'</span></button><div>'+['GB','US'].map(c=>btn("speak(rd.lines["+i+"][0],'"+c+"',this)",ic('audio')+(c==='GB'?'英音':'美音'),'rda')).join('')+'</div></div>').join('')+'<small>短篇朗读使用设备英语语音</small></article><div class="stack space">'+btn('rdStart(false)','逐句选译 · 4 题','primary wide')+btn('rdStart(true)','多选挑战 · 选出正确译文','soft wide')+btn('readLibrary()','返回短篇书架','link')+'</div>')
+}
+function rdToggle(b,on=b.lastElementChild.hidden){b.lastElementChild.hidden=!on;b.setAttribute('aria-expanded',String(on))}
+function rdAll(b){let a=[...document.querySelectorAll('.rdline>button')],on=a.some(v=>v.lastElementChild.hidden);a.forEach(v=>rdToggle(v,on));b.textContent=on?'收起翻译':'全部翻译'}
+function rdStart(multi){
+ let right=shuffle([0,1,2,3]).slice(0,2)
+ rdQuiz={multi,right,n:0,hits:0,chosen:[],locked:false,items:rd.lines.map(([e,z,w],i)=>multi?[e,right.includes(i)?z:w]:shuffle([z,w,rd.lines[(i+1)%4][1]]))}
+ rdDraw()
+}
+function rdDraw(){
+ let {multi,n,items,chosen,locked,right,hits}=rdQuiz,m=multi,ok=i=>m?right.includes(i):items[n][i]===rd.lines[n][1]
+ let options=m?items:items[n],end=m||n===3
+ render(head(m?'多选挑战':'逐句选译','readOpen()')+'<div class="card rdpage"><span class="rdtag">'+(m?'选出两组正确的翻译':'第 '+(n+1)+' / 4 题 · 选择最准确的译文')+'</span><h2>'+safeRead(m?rd.name:rd.lines[n][0])+'</h2>'+options.map((v,i)=>{
+ let pick=chosen.includes(i),yes=ok(i)
+ return '<button class="rdopt '+(locked?(yes?'yes':pick?'bad':''):pick?'sel':'')+'" aria-pressed="'+pick+'" onclick="rdPick('+i+')" '+(locked?'disabled':'')+'><b>'+(locked?(yes?'✓ 正确':'✕ 错译'):pick?'●':'○')+'　'+'ABCD'[i]+'</b> '+(m?safeRead(v[0])+'<br>'+safeRead(v[1]):safeRead(v))+(locked&&m&&!yes?'<br><strong>正解 · '+safeRead(rd.lines[i][1])+'</strong>':'')+'</button>'
+ }).join('')+(locked?'<p role="status">'+(m?'选对 '+hits+' / 2 组':ok(chosen[0])?'答对了！':'再读一次正确译文')+(end?' · 本次 '+hits+' / '+(m?2:4):'')+'</p>':'')+'</div><div class="stack space">'+(locked?(end?btn('readOpen()','回顾短篇','primary wide')+btn('rdStart('+m+')','再练一次','soft wide'):btn('rdQuiz.n++;rdQuiz.locked=false;rdQuiz.chosen=[];rdDraw()','下一句','primary wide')):btn('rdSubmit()','提交答案'+(m?' · '+chosen.length+'/2':''),'primary wide'))+'</div>')
+}
+function rdPick(i){
+ let a=rdQuiz;if(a.locked)return
+ if(!a.multi)a.chosen=[i]
+ else if(a.chosen.includes(i))a.chosen=a.chosen.filter(x=>x!==i)
+ else if(a.chosen.length===2)return msg('已选两组，点已选项可取消')
+ else a.chosen.push(i)
+ let y=scrollY;rdDraw();scrollTo(0,y)
+}
+function rdSubmit(){
+ let a=rdQuiz;if(a.locked)return
+ if(a.chosen.length!==(a.multi?2:1))return msg(a.multi?'请选择两组译文':'请选择一个译文')
+ a.locked=true
+ a.hits+=a.multi?a.chosen.filter(i=>a.right.includes(i)).length:Number(a.items[a.n][a.chosen[0]]===rd.lines[a.n][1])
+ if(a.multi||a.n===3){rdStore.scores[rd.name+'|'+rd.lines[0][0]]=a.hits+'/'+(a.multi?2:4);rdSave()}
+ rdDraw()
+}
+function readLink(){
+ if(!location.hash?.startsWith('#read='))return
+ try{
+ let raw=decodeURIComponent(location.hash.slice(6)),x=parseRead(raw)
+ rdStore.inbox[x.date]=raw;rdSave();readOpen(x)
+ }catch{msg('短篇链接不完整，请重新打开推送')}
+}
+window.addEventListener('hashchange',readLink)
+window.addEventListener('pageshow',()=>{if(rdDay()!==rdDate&&document.querySelector('.hero'))home()})
+document.addEventListener?.('visibilitychange',()=>{if(!document.hidden&&rdDay()!==rdDate&&document.querySelector('.hero'))home()})
+let rdStyle=document.createElement('style')
+rdStyle.textContent=`
+.rdcard{position:relative;text-align:left;width:100%;border-radius:21px;background:radial-gradient(circle at 100% 0,#fce6ac 0 32px,transparent 33px),radial-gradient(circle at 98% 8%,#ffffff13 0 63px,transparent 64px),linear-gradient(116deg,#124c53,#138477);color:#d1f9ed;padding:17px 45px 18px 19px;overflow-wrap:anywhere;font-size:13px;font-weight:500}
+.rdcard svg{position:absolute;right:15px;top:52%}.rdcard strong{display:block;font: bold 23px/1.15 Georgia,serif;color:white;margin:7px 0}.rdtag{font-size:12px;font-weight:750;letter-spacing:1px;color:var(--g)}.rdcard .rdtag{color:#a6f2dd}
+.rdpage{overflow-wrap:anywhere}.rdpage h1{font:bold 31px/1.1 Georgia,serif;margin:9px 0}.rdpage h2{margin:15px 0;font: bold 22px/1.35 Georgia,serif}
+.rdline{border-top:1px solid #e2eded;padding:15px 0 7px}.rdline>button{font:20px/1.58 Georgia,serif;text-align:left;width:100%}.rdline span:not([hidden]){display:block;background:#edf9f6;color:#12675d;padding:10px 12px;border-radius:10px;font:15px/1.6 system-ui;margin-top:8px}.rda{color:var(--g);font-size:13px;padding:10px 18px 10px 0}.rda svg{width:17px;margin-right:4px}.rda.play{color:#d47721}
+.rdopt{border:1.5px solid #dde8e9;border-radius:14px;width:100%;padding:13px;margin:5px 0;text-align:left;font-weight:500;line-height:1.6}.rdopt b{font-size:13px}.rdopt.sel{background:#eef3ff;border-color:#637fe3}.rdopt.yes{background:#e0faf0;color:#086454;border-color:#15af90}.rdopt.bad{background:#fff2ef;color:#a0352e}.rdopt:disabled{opacity:1}
+`
+document.head.append(rdStyle)
+
+go(0);readLink()
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{})
 
